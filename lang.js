@@ -9,12 +9,21 @@ b.className = 'btn sm';
 b.textContent = lang === 'en' ? '🇮🇩 Bahasa Indonesia' : '🇬🇧 English';
 b.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:40';
 b.onclick = function () {
-  try { localStorage.setItem('lt-lang', lang === 'en' ? 'id' : 'en'); location.reload(); }
+  if (lang !== 'en' && !confirm('English mode uses Google Translate. Text shown on the page, including data you typed, is sent to Google. Continue?')) return;
+  try {
+    localStorage.setItem('lt-lang', lang === 'en' ? 'id' : 'en');
+    if (lang === 'en') document.cookie = 'googtrans=; path=' + location.pathname + '; max-age=0';
+    location.reload();
+  }
   catch (e) { alert('Please allow browser storage to change the language.'); }
 };
 document.body.appendChild(b);
 if (lang !== 'en') return;
-document.documentElement.lang = 'en';
+/* Full-page translation by Google Translate. The hand-written lessons are excluded (notranslate). */
+document.cookie = 'googtrans=/id/en; path=' + location.pathname;
+const gt = document.createElement('div'); gt.id = 'gt'; gt.hidden = true; document.body.appendChild(gt);
+window.gtInit = function () { new google.translate.TranslateElement({ pageLanguage: 'id', includedLanguages: 'en', autoDisplay: false }, 'gt'); };
+const sc = document.createElement('script'); sc.src = 'https://translate.google.com/translate_a/element.js?cb=gtInit'; document.body.appendChild(sc);
 
 const T = {
  'Hari ini':'Today','Pelacak lamaran':'Job tracker','Beranda':'Home','Lamaran':'Applications','Papan':'Board','Analisis':'Analytics','Tindak lanjut':'Follow-ups',
@@ -42,7 +51,7 @@ const LESSONS = [
   'Output tax is Rp11 million and creditable input tax is Rp8 million. How much is payable?', 'Rp3 million.']
 ];
 
-const panel = '<section id="enLab" class="card" style="padding:16px;margin-bottom:16px"><h2>Learn Tax in English</h2><p>Read, learn the words, then answer. The other materials on this site are still in Indonesian.</p>' +
+const panel = '<section id="enLab" class="card notranslate" style="padding:16px;margin-bottom:16px"><h2>Learn Tax in English</h2><p>Read, learn the words, then answer. The rest of this site is machine-translated.</p>' +
   LESSONS.map(l => '<details style="margin:12px 0"><summary><b>' + l[0] + '</b></summary><p>' + l[1] + '</p><p><b>Vocabulary</b></p><ul>' +
     l[2].map(w => '<li><b>' + w[0] + '</b>: ' + w[1] + '</li>').join('') +
     '</ul><p><b>Practice:</b> ' + l[3] + '</p><details><summary>Show answer</summary><p>' + l[4] + '</p></details></details>').join('') + '</section>';
